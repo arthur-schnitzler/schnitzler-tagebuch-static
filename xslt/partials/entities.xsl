@@ -698,11 +698,11 @@
             </div>
         </xsl:if>
     </xsl:template>
-    <!-- Ressourcen-Block: bunte Pills aus list-of-relevant-uris
+    <!-- Ressourcen-Block: Link-Liste mit Farbquadraten aus list-of-relevant-uris
          (alle Idnos, die nicht Normdaten sind). Sind in list-of-relevant-uris
-         cluster-Elemente definiert, werden die Pills nach item/@cluster gruppiert
-         (Gruppe mit Icon/Initialen und Beschriftung); Pills ohne Cluster sammelt
-         der Cluster mit @rest="true" ein; fehlt er, folgen sie als eine Reihe.
+         cluster-Elemente definiert, werden die Links nach item/@cluster gruppiert
+         (Gruppe mit Icon/Initialen und Beschriftung); Links ohne Cluster sammelt
+         der Cluster mit @rest="true" ein; fehlt er, folgen sie als eine Liste.
          Wikipedia wird jeweils zuerst gerendert. -->
     <xsl:template name="lod-ressourcen">
         <xsl:param name="idno" as="node()"/>
@@ -826,19 +826,54 @@
                             </span>
                             <span class="ressourcen-chevron" aria-hidden="true"/>
                         </summary>
-                        <p class="buttonreihe">
-                            <xsl:copy-of select="$pills"/>
-                        </p>
+                        <ul class="ressourcen-links">
+                            <xsl:apply-templates select="$pills" mode="ressourcen-link"/>
+                        </ul>
                     </details>
                 </xsl:when>
-                <!-- ohne Cluster: nur die Pills, ohne Überschrift und Einrückung -->
+                <!-- ohne Cluster: nur die Liste, ohne Überschrift und Einrückung -->
                 <xsl:otherwise>
-                    <p class="buttonreihe ressourcen-rest">
-                        <xsl:copy-of select="$pills"/>
-                    </p>
+                    <ul class="ressourcen-links ressourcen-rest">
+                        <xsl:apply-templates select="$pills" mode="ressourcen-link"/>
+                    </ul>
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:if>
+    </xsl:template>
+    <!-- Pills aus mam:pill / mam:idnosToLinks in Listeneinträge mit Farbquadrat umbauen -->
+    <xsl:template match="a[span[contains(@class, 'badge')]]" mode="ressourcen-link">
+        <li>
+            <xsl:call-template name="ressourcen-farbe">
+                <xsl:with-param name="style" select="span[contains(@class, 'badge')][1]/@style"/>
+            </xsl:call-template>
+            <a href="{@href}" target="_blank" rel="noopener">
+                <xsl:value-of select="normalize-space(span[contains(@class, 'badge')][1])"/>
+                <span class="ressourcen-ext" aria-hidden="true">↗</span>
+            </a>
+        </li>
+    </xsl:template>
+    <!-- Mehrfach-Links: Button öffnet das Modal mit der Auswahl -->
+    <xsl:template match="button[contains(@class, 'badge')]" mode="ressourcen-link">
+        <li>
+            <xsl:call-template name="ressourcen-farbe">
+                <xsl:with-param name="style" select="@style"/>
+            </xsl:call-template>
+            <button type="button" class="ressourcen-linkbutton">
+                <xsl:copy-of select="@*[starts-with(name(), 'data-bs-')]"/>
+                <xsl:value-of select="normalize-space(.)"/>
+                <xsl:text> </xsl:text>
+                <span class="ressourcen-ext">(Auswahl)</span>
+            </button>
+        </li>
+    </xsl:template>
+    <!-- Leerraum zwischen den Pills entfällt in der Liste -->
+    <xsl:template match="text()" mode="ressourcen-link"/>
+    <!-- Farbquadrat; die Farbe steht als background-color im style der Pill -->
+    <xsl:template name="ressourcen-farbe">
+        <xsl:param name="style" as="xs:string?"/>
+        <span class="ressourcen-farbe" aria-hidden="true"
+            style="background-color: {normalize-space(substring-before(concat(substring-after($style, 'background-color:'), ';'), ';'))}"
+        />
     </xsl:template>
     <!-- Anzahl der direkten Erwähnungen einer Entität -->
     <xsl:function name="mam:mentions-count" as="xs:integer">

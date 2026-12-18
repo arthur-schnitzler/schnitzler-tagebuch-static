@@ -265,9 +265,57 @@
 }
 .ressourcen-gruppe > summary::-webkit-details-marker { display: none; }
 .ressourcen-gruppe > summary::marker { content: ''; }
-/* Pills unter der Beschriftung ausrichten: Icon (30px) + Abstand (10px) */
-.ressourcen-gruppe > .buttonreihe {
-    padding-left: 40px;
+/* Link-Liste: ein Link pro Zeile, Farbquadrat in der Farbe der Ressource */
+.ressourcen-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+/* Liste unter der Beschriftung ausrichten: Icon (30px) + Abstand (10px) */
+.ressourcen-gruppe > .ressourcen-links {
+    padding: 4px 0 0 40px;
+}
+.ressourcen-links > li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 14px;
+    line-height: 1.35;
+}
+.ressourcen-farbe {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    position: relative;
+    top: 1px;
+}
+.ressourcen-links a,
+.ressourcen-linkbutton {
+    min-width: 0;
+    color: var(--red-ink);
+    text-decoration: none;
+}
+.ressourcen-links a:hover,
+.ressourcen-linkbutton:hover {
+    text-decoration: underline;
+}
+/* Mehrfach-Links öffnen ein Modal, sehen aber aus wie Links */
+.ressourcen-linkbutton {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.ressourcen-ext {
+    font-size: 11px;
+    color: var(--entity-ink-muted);
+    margin-left: 3px;
 }
 .ressourcen-chevron {
     flex: none;
@@ -329,7 +377,7 @@
 .ressourcen-gruppe + .ressourcen-rest {
     border-top: 1px solid var(--entity-border-soft);
 }
-/* Pills ohne Cluster, wenn kein Sammelcluster (@rest) definiert ist */
+/* Links ohne Cluster, wenn kein Sammelcluster (@rest) definiert ist */
 .ressourcen-gruppe + .ressourcen-rest {
     padding-top: 10px;
 }
