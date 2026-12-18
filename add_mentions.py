@@ -18,7 +18,8 @@ for x in tqdm(sorted(files), total=len(files)):
     doc_date_nodes = doc.any_xpath('.//tei:titleStmt/tei:title[@type="iso-date"]/text()')
     doc_date = doc_date_nodes[0] if doc_date_nodes else ""
     for entity in doc.any_xpath('.//tei:back//*[@xml:id]/@xml:id'):
-        d[entity].add(f"{file_name}_____{doc_title}_____{doc_date}")
+        # str(): lxml-Strings halten sonst den ganzen XML-Baum im Speicher
+        d[str(entity)].add(f"{file_name}_____{doc_title}_____{doc_date}")
 
 # Schritt 2: Bearbeite die Indices
 for x in indices:

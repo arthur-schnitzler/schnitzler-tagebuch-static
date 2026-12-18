@@ -10,8 +10,9 @@ for x in tqdm(files, total=len(files)):
     item = {}
     head, tail = os.path.split(x)
     doc = TeiReader(x)
-    item['name'] = doc.any_xpath('//tei:title[@type="main"]/text()')[0]
-    item['startDate'] = doc.any_xpath('//tei:title[@type="iso-date"]/text()')[0]
+    # str(): lxml-Strings halten sonst den ganzen XML-Baum im Speicher (im CI > 16 GB)
+    item['name'] = str(doc.any_xpath('//tei:title[@type="main"]/text()')[0])
+    item['startDate'] = str(doc.any_xpath('//tei:title[@type="iso-date"]/text()')[0])
     item['id'] = tail.replace('.xml', '.html')
     item['category'] = 'entry'
     item['categoryLabel'] = 'Tagebucheintrag'
