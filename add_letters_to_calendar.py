@@ -29,10 +29,11 @@ for x in tqdm(files, total=len(files)):
     if not title_nodes or not date_nodes:
         continue
 
+    # str(): lxml-Strings halten sonst den ganzen XML-Baum im Speicher
     letters.append({
-        'name': title_nodes[0],
-        'startDate': date_nodes[0],
-        'tageszaehler': n_nodes[0] if n_nodes else '01',
+        'name': str(title_nodes[0]),
+        'startDate': str(date_nodes[0]),
+        'tageszaehler': str(n_nodes[0]) if n_nodes else '01',
         'id': f'https://schnitzler-briefe.acdh.oeaw.ac.at/{file_name}.html',
         'category': 'letter',
         'categoryLabel': 'Brief von Schnitzler',
