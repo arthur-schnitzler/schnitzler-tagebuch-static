@@ -248,6 +248,122 @@
     border: none;
 }
 
+/* Ressourcen nach Projektfamilien gruppiert (item/@cluster in list-of-relevant-uris) */
+.ressourcen-gruppen {
+    display: flex;
+    flex-direction: column;
+}
+.ressourcen-gruppe {
+    padding: 8px 0;
+}
+.ressourcen-gruppe > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ressourcen-gruppe > summary::-webkit-details-marker { display: none; }
+.ressourcen-gruppe > summary::marker { content: ''; }
+/* Pills unter der Beschriftung ausrichten: Icon (30px) + Abstand (10px) */
+.ressourcen-gruppe > .buttonreihe {
+    padding-left: 40px;
+}
+.ressourcen-chevron {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    color: var(--entity-ink-soft);
+    transform: rotate(-45deg);
+    transition: transform .18s, opacity .18s;
+    opacity: .4;
+}
+.ressourcen-gruppe[open] > summary .ressourcen-chevron {
+    transform: rotate(45deg);
+}
+.ressourcen-gruppe > summary:hover .ressourcen-chevron,
+.ressourcen-gruppe > summary:focus-visible .ressourcen-chevron {
+    opacity: 1;
+}
+/* Alle Gruppen gemeinsam ein-/ausklappen: Doppelpfeil neben der Überschrift */
+.ressourcen-block {
+    position: relative;
+}
+.ressourcen-alle {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    width: 24px;
+    height: 24px;
+    padding: 0 0 4px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.ressourcen-alle[hidden] {
+    display: none;
+}
+/* Pfeile nach oben = einklappen, nach unten = ausklappen */
+.ressourcen-alle .ressourcen-chevron {
+    margin: 0 0 -2px;
+    transform: translateY(4px) rotate(-135deg);
+}
+.ressourcen-alle.alle-zu .ressourcen-chevron {
+    transform: rotate(45deg);
+}
+.ressourcen-alle:hover .ressourcen-chevron,
+.ressourcen-alle:focus-visible .ressourcen-chevron {
+    opacity: 1;
+}
+.ressourcen-gruppe:first-child {
+    padding-top: 2px;
+}
+.ressourcen-gruppe + .ressourcen-gruppe,
+.ressourcen-gruppe + .ressourcen-rest {
+    border-top: 1px solid var(--entity-border-soft);
+}
+/* Pills ohne Cluster, wenn kein Sammelcluster (@rest) definiert ist */
+.ressourcen-gruppe + .ressourcen-rest {
+    padding-top: 10px;
+}
+.ressourcen-icon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #5f5f5f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+    object-fit: cover;
+}
+.ressourcen-icon > svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.ressourcen-gruppe-label {
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--entity-ink-soft);
+}
+
 /* ── Rechte Spalte: Panel mit Tabs ────────────────────────────── */
 .entity-main {
     min-width: 0;

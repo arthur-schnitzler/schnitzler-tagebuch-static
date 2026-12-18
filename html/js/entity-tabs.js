@@ -142,6 +142,30 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.key === 'Escape' && details.open) details.open = false;
         });
     });
+    // Ressourcen: alle Gruppen gemeinsam ein- oder ausklappen
+    document.querySelectorAll('.ressourcen-block').forEach(function (block) {
+        var button = block.querySelector('.ressourcen-alle');
+        var gruppen = Array.from(block.querySelectorAll('.ressourcen-gruppe'));
+        if (!button || gruppen.length < 2) return;
+        function eineOffen() {
+            return gruppen.some(function (g) { return g.open; });
+        }
+        function aktualisieren() {
+            var offen = eineOffen();
+            var text = offen ? 'Alle Gruppen einklappen' : 'Alle Gruppen ausklappen';
+            button.classList.toggle('alle-zu', !offen);
+            button.title = text;
+            button.setAttribute('aria-label', text);
+        }
+        button.addEventListener('click', function () {
+            var oeffnen = !eineOffen();
+            gruppen.forEach(function (g) { g.open = oeffnen; });
+            aktualisieren();
+        });
+        gruppen.forEach(function (g) { g.addEventListener('toggle', aktualisieren); });
+        aktualisieren();
+        button.hidden = false;
+    });
     // Leaflet-Karte in der Sidebar sofort initialisieren
     if (typeof window.initEntityMap === 'function') {
         window.initEntityMap();
