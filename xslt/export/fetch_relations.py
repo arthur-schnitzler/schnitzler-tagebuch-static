@@ -18,8 +18,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import re
+import shutil
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -33,6 +37,10 @@ DEFAULT_INDEX_FILES = [
     Path("data/indices/listbibl.xml"),
     Path("data/editions/listevent.xml"),
 ]
+
+# Wartezeiten (Sekunden) zwischen den Download-Versuchen
+RETRY_DELAYS = (15, 30, 60, 120, 240)
+TIMEOUT = 60
 
 # Spalten-Indizes der relations.csv (0-basiert)
 COL_SOURCE_ID = 9
@@ -54,16 +62,32 @@ def collect_ids(paths: list[Path]) -> set[str]:
     return ids
 
 
+def _download(url: str, tmp: Path) -> None:
+    with urllib.request.urlopen(url, timeout=TIMEOUT) as resp, tmp.open("wb") as out:
+        expected = resp.headers.get("Content-Length")
+        shutil.copyfileobj(resp, out, 65536)
+        size = out.tell()
+    if expected is not None and size != int(expected):
+        raise OSError(f"Download unvollständig: {size} von {expected} Bytes")
+
+
 def fetch(url: str, dest: Path) -> Path:
+    """Lädt url herunter; vorübergehende Fehler (5xx, 429, Netzwerk) werden wiederholt."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".tmp")
-    with urllib.request.urlopen(url) as resp, tmp.open("wb") as out:
-        while True:
-            chunk = resp.read(65536)
-            if not chunk:
-                break
-            out.write(chunk)
-    return tmp
+    for delay in (*RETRY_DELAYS, None):
+        try:
+            _download(url, tmp)
+            return tmp
+        except (OSError, http.client.HTTPException) as e:
+            tmp.unlink(missing_ok=True)
+            permanent = (isinstance(e, urllib.error.HTTPError)
+                         and e.code < 500 and e.code != 429)
+            if permanent or delay is None:
+                raise
+            print(f"Download fehlgeschlagen ({e}), neuer Versuch in {delay} s ...", flush=True)
+            time.sleep(delay)
+    raise AssertionError("unerreichbar")
 
 
 # Spalten, die bei der Eindeutigkeitsprüfung ignoriert werden
